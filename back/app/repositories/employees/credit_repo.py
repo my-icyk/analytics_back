@@ -42,15 +42,13 @@ class CreditRepository:
         limit: int,
         offset: int,
         employee_id: int,
-        statuses: list[CreditStatus] | None = None,
+        status: CreditStatus | None = None,
     ) -> tuple[list[EmployeeCredit], int]:
         predicates = []
         if employee_id:
             predicates.append(EmployeeCredit.employee_id == employee_id)
-        if statuses:
-            predicates.append(
-                EmployeeCredit.status.in_([value.value for value in statuses])
-            )
+        if status:
+            predicates.append(EmployeeCredit.status == status.value)
 
         base = select(EmployeeCredit).join(EmployeeCredit.employee).where(*predicates)
         total = (
