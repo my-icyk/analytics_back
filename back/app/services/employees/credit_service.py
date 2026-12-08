@@ -36,13 +36,13 @@ class CreditService(WriteService):
         limit: int,
         offset: int,
         employee_id: int,
-        statuses: list[CreditStatus] | None = None,
+        status: CreditStatus | None = None,
     ) -> tuple[list[EmployeeCredit], int]:
         return self._credits.get_page(
             limit=limit,
             offset=offset,
             employee_id=employee_id,
-            statuses=statuses,
+            status=status,
         )
 
     def _get_locked(self, credit_id: int) -> EmployeeCredit:
