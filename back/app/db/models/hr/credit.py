@@ -24,6 +24,7 @@ class CreditStatus(StrEnum):
     ACTIVE = "active"
     PAID_OFF = "paid_off"
     CANCELLED = "cancelled"
+    COMPLETED = "completed"
 
 
 class EmployeeCredit(Base):
@@ -35,7 +36,7 @@ class EmployeeCredit(Base):
             dialect="mssql"
         ),
         CheckConstraint(
-            "status IN ('active', 'paid_off', 'cancelled')",
+            "status IN ('active', 'paid_off', 'cancelled', 'completed')",
             name="CK_employee_credit_status",
         ),
         CheckConstraint(
