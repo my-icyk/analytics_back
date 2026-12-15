@@ -24,7 +24,7 @@ CREATE TABLE hr.employee_credit (
     CONSTRAINT CK_employee_credit_months CHECK (nr_months > 0),
     CONSTRAINT CK_employee_credit_start  CHECK (DAY(start_month) = 1),
     CONSTRAINT CK_employee_credit_status
-        CHECK (status IN ('active', 'paid_off', 'cancelled'))
+        CHECK (status IN ('active', 'paid_off', 'cancelled', 'completed'))
 );
 GO
 
