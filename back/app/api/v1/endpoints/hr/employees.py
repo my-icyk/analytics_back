@@ -1,7 +1,10 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, Query
 
 from app.api.deps import get_employee_service
 from app.api.schemas.hr import EmployeeRead, Page
+from app.repositories.base import LookupResponse
 from app.services.employees.employee_service import EmployeeService
 
 router = APIRouter()
@@ -21,6 +24,14 @@ def list_employees(
         limit=limit,
         offset=offset,
     )
+
+
+@router.get("/lookup", response_model=list[LookupResponse])
+def lookup_employees(
+    service: Annotated[EmployeeService, Depends(get_employee_service)],
+    search: Annotated[str | None, Query(max_length=100)] = None,
+):
+    return service.lookup(search)
 
 
 @router.get("/{employee_id}", response_model=EmployeeRead)
