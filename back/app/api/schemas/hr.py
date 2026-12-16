@@ -17,6 +17,7 @@ class InputModel(BaseModel):
 
 
 class CreditTerms(InputModel):
+    employee_id: PositiveId
     credit_amount: Money
     nr_months: int = Field(gt=0, le=2147483647)
     start_month: date
