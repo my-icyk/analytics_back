@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.api.schemas.hr import PurchaseLimitUpdate
 from app.db.models.hr import Employee
 from app.exceptions.exceptions import NotFoundError
+from app.repositories.base import LookupResponse
 from app.repositories.employees import CreditRepository, EmployeeRepository
 from app.services.common import WriteService
 from app.utils import month_end
@@ -54,3 +55,15 @@ class EmployeeService(WriteService):
         self.get(employee_id)
         end = month_end(month)
         return end, self._credits.employee_debt(employee_id, end)
+
+    def lookup(self, search: str | None = None) -> list[LookupResponse]:
+        return [
+            LookupResponse(value=e.id, label=self._label(e))
+            for e in self._employees.search(search)
+        ]
+
+    @staticmethod
+    def _label(employee: Employee) -> str:
+        if employee.department_name:
+            return f"{employee.name} ({employee.department_name})"
+        return employee.name

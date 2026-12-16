@@ -24,7 +24,7 @@ router = APIRouter()
     dependencies=[Depends(require_permission(PermissionEnum.HR_CREDIT_READ))],
 )
 def list_credits(
-    employee_id: PositiveId,
+    employee_id: PositiveId | None = Query(None),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0, le=2147483647),
     status: CreditStatus | None = Query(None),
@@ -62,14 +62,13 @@ def get_credit(
     status_code=201,
 )
 def create_credit(
-    employee_id: PositiveId,
     data: CreditCreate,
     current_user=Depends(require_permission(PermissionEnum.HR_CREDIT_CREATE)),
     service: CreditService = Depends(get_credit_service),
 ):
 
-    id = service.create(data, employee_id=employee_id, created_by=current_user.id)
-    return IdResponse(id=id)
+    credit_id = service.create(data, created_by=current_user.id)
+    return IdResponse(id=credit_id)
 
 
 @router.put(
@@ -78,12 +77,11 @@ def create_credit(
     dependencies=[Depends(require_permission(PermissionEnum.HR_CREDIT_CREATE))],
 )
 def update_credit(
-    employee_id: PositiveId,
     data: CreditUpdate,
     credit_id: int = Path(gt=0, le=2147483647),
     service: CreditService = Depends(get_credit_service),
 ):
-    service.update(credit_id, employee_id=employee_id, data=data)
+    service.update(credit_id, data=data)
 
 
 @router.post(

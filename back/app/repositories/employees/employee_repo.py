@@ -66,3 +66,22 @@ class EmployeeRepository:
         # rowcount assumptions, including with SQL Server pyodbc drivers.
         employee.purchase_limit = amount
         return True
+
+    def search(self, search: str | None = None, limit: int = 10) -> list[Employee]:
+        stmt = select(Employee)
+
+        if search and (text := search.strip()):
+            fields = (
+                Employee.name,
+                Employee.employee_ref,
+                Employee.fiscal_code,
+                Employee.department_name,
+                Employee.user_name,
+                Employee.user_principal_name,
+            )
+            stmt = stmt.where(
+                or_(*(field.icontains(text, autoescape=True) for field in fields))
+            )
+
+        stmt = stmt.order_by(Employee.name, Employee.id).limit(limit)
+        return list(self._session.scalars(stmt))
