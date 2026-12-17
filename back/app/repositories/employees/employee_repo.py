@@ -10,6 +10,25 @@ class EmployeeRepository:
     def __init__(self, session: Session):
         self._session = session
 
+    @staticmethod
+    def _search_predicate(text: str):
+        fields = (
+            Employee.name,
+            Employee.employee_ref,
+            Employee.fiscal_code,
+            Employee.department_name,
+            Employee.user_name,
+            Employee.user_principal_name,
+        )
+        return or_(
+            *(
+                field.collate("Latin1_General_100_CI_AI").contains(
+                    text, autoescape=True
+                )
+                for field in fields
+            )
+        )
+
     def get_by_id(self, employee_id: int) -> Employee | None:
         return self._session.get(Employee, employee_id)
 
@@ -23,21 +42,7 @@ class EmployeeRepository:
         predicates = []
         if search and search.strip():
             text = search.strip()
-            predicates.append(
-                or_(
-                    *[
-                        field.contains(text, autoescape=True)
-                        for field in (
-                            Employee.name,
-                            Employee.employee_ref,
-                            Employee.fiscal_code,
-                            Employee.department_name,
-                            Employee.user_name,
-                            Employee.user_principal_name,
-                        )
-                    ]
-                )
-            )
+            predicates.append(self._search_predicate(text))
         total = (
             self._session.scalar(
                 select(func.count()).select_from(Employee).where(*predicates),
@@ -71,17 +76,7 @@ class EmployeeRepository:
         stmt = select(Employee)
 
         if search and (text := search.strip()):
-            fields = (
-                Employee.name,
-                Employee.employee_ref,
-                Employee.fiscal_code,
-                Employee.department_name,
-                Employee.user_name,
-                Employee.user_principal_name,
-            )
-            stmt = stmt.where(
-                or_(*(field.icontains(text, autoescape=True) for field in fields))
-            )
+            stmt = stmt.where(self._search_predicate(text))
 
         stmt = stmt.order_by(Employee.name, Employee.id).limit(limit)
         return list(self._session.scalars(stmt))
