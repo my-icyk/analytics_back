@@ -25,6 +25,6 @@ def list_department_repartitions(
     return Page(
         items=items,
         total=total,
-        page=params.page,
         limit=params.limit,
+        offset=params.offset,
     )
