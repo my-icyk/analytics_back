@@ -84,8 +84,8 @@ def get_groups(
     return Page(
         items=rows,
         total=total,
-        page=params.page,
         limit=params.limit,
+        offset=params.offset,
     )
 
 
