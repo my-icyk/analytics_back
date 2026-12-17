@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 
 from app.api.deps import get_employee_service, require_permission
-from app.api.schemas.hr import EmployeeRead, Page
+from app.api.schemas.hr import EmployeeRead, Page, PurchaseLimitUpdate
 from app.core.permisions import PermissionEnum
 from app.repositories.base import LookupResponse
 from app.services.employees.employee_service import EmployeeService
@@ -12,6 +12,7 @@ router = APIRouter()
 
 EmployeeServiceDep = Annotated[EmployeeService, Depends(get_employee_service)]
 can_read = [Depends(require_permission(PermissionEnum.HR_EMPLOYEE_READ))]
+can_update = [Depends(require_permission(PermissionEnum.HR_EMPLOYEE_UPDATE))]
 
 
 @router.get("", response_model=Page[EmployeeRead], dependencies=can_read)
@@ -41,3 +42,16 @@ def lookup_employees(
 @router.get("/{employee_id}", response_model=EmployeeRead, dependencies=can_read)
 def get_employee(employee_id: int, service: EmployeeServiceDep):
     return service.get(employee_id)
+
+
+@router.patch(
+    "/{employee_id}/purchase-limit",
+    response_model=EmployeeRead,
+    dependencies=can_update,
+)
+def update_purchase_limit(
+    employee_id: int,
+    data: PurchaseLimitUpdate,
+    service: EmployeeServiceDep,
+):
+    return service.update_purchase_limit(employee_id, data)
