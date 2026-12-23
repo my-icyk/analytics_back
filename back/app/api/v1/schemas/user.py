@@ -3,6 +3,7 @@ from datetime import date, datetime
 from pydantic import Field
 
 from app.api.v1.schemas.finance import Base
+from app.schemas.employee import EmployeeStats
 
 
 class UserRead(Base):
@@ -27,6 +28,7 @@ class EmployeeDetails(Base):
     work: str | None = None
     birth_date: date | None = None
     top_departament_name: str | None = None
+    purchase_limit: float | None = None
 
 
 class MyUser(Base):
@@ -39,6 +41,7 @@ class MyUser(Base):
     roles: list[str]
     permissions: list[str]
     employee_details: EmployeeDetails | None = None
+    stats: EmployeeStats | None = None
 
 
 class UserCreate(Base):

@@ -18,7 +18,7 @@ class Employee(Base):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
     name: Mapped[str] = mapped_column(Unicode(255))
-    employee_ref: Mapped[str | None] = mapped_column(Unicode(255))
+    employee_ref: Mapped[str] = mapped_column(Unicode(255))
     user_principal_name: Mapped[str | None] = mapped_column(Unicode(255))
     fiscal_code: Mapped[str | None] = mapped_column(Unicode(255))
     department_name: Mapped[str | None] = mapped_column(Unicode(255))

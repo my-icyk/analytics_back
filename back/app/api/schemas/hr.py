@@ -5,6 +5,7 @@ from typing import Annotated, Generic, TypeVar
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.db.models.hr import CreditStatus
+from app.schemas.employee import EmployeeStats
 
 Money = Annotated[Decimal, Field(gt=0, max_digits=18, decimal_places=2)]
 NonnegativeMoney = Annotated[Decimal, Field(ge=0, max_digits=18, decimal_places=2)]
@@ -73,6 +74,10 @@ class EmployeeRead(EmployeeSummary):
     fiscal_code: str | None
     user_name: str | None
     purchase_limit: Decimal | None
+
+
+class EmployeeDetails(EmployeeRead):
+    stats: EmployeeStats | None = None
 
 
 class RepartitionRead(ORMModel):

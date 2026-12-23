@@ -8,6 +8,7 @@ from app.db.models.hr import Employee
 from app.exceptions.exceptions import NotFoundError
 from app.repositories.base import LookupResponse
 from app.repositories.employees import CreditRepository, EmployeeRepository
+from app.schemas.employee import EmployeeStats
 from app.services.common import WriteService
 from app.utils import month_end
 
@@ -28,6 +29,14 @@ class EmployeeService(WriteService):
         employee = self._employees.get_by_id(employee_id)
         if employee is None:
             raise NotFoundError(entity="Employee", field="id", value=str(employee_id))
+        return employee
+
+    def get_by_employee_ref(self, employee_ref: str) -> Employee:
+        employee = self._employees.get_by_employee_ref(employee_ref)
+        if employee is None:
+            raise NotFoundError(
+                entity="Employee", field="employee_ref", value=employee_ref
+            )
         return employee
 
     def get_page(
@@ -67,3 +76,15 @@ class EmployeeService(WriteService):
         if employee.department_name:
             return f"{employee.name} ({employee.department_name})"
         return employee.name
+
+    def get_details_by_employee_id(
+        self, employee_id: int
+    ) -> tuple[Employee, EmployeeStats | None]:
+        employee = self.get(employee_id)
+        return employee, self._employees.get_stats(employee.employee_ref)
+
+    def get_details_by_employee_ref(
+        self, employee_ref: str
+    ) -> tuple[Employee, EmployeeStats | None]:
+        employee = self.get_by_employee_ref(employee_ref)
+        return employee, self._employees.get_stats(employee.employee_ref)
