@@ -96,12 +96,21 @@ class CreditRead(ORMModel):
     paid_off_on: date | None
     comments: str | None
     created_at: datetime
-    created_by: int | None
+    created_by: str | None = Field(validation_alias="creator")
     updated_at: datetime | None
-
-
-class CreditDetail(CreditRead):
     repartitions: list[RepartitionRead]
+
+    @field_validator("created_by", mode="before")
+    @classmethod
+    def creator_name(cls, value):
+        if value is None:
+            return None
+        if isinstance(value, str):
+            return value
+        return getattr(value, "name", None)
+
+
+class CreditDetail(CreditRead): ...
 
 
 class EmployeeDebtRead(BaseModel):
