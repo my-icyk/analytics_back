@@ -28,6 +28,7 @@ class EmployeeDetails(Base):
     work: str | None = None
     birth_date: date | None = None
     top_departament_name: str | None = None
+    purchase_limit: float | None = None
 
 
 class MyUser(Base):

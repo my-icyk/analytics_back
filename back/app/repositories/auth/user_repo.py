@@ -39,13 +39,15 @@ class UserRepo:
 
     def get_employee_details(self, employee_ref: str) -> RowMapping | None:
         sql = """
-            select
+            select top 1
                 departament_name,
                 hire_date,
                 work,
                 birth_date,
-                top_departament_name
-            from Adaugari.dbo.DirectoryEmployees
+                top_departament_name,
+				core_employee.purchase_limit
+            from Adaugari.dbo.DirectoryEmployees AS main
+			left join testing_db.dbo.core_employee ON core_employee.employee_ref = main.ref
             WHERE
                 ref = :employee_ref
         """
