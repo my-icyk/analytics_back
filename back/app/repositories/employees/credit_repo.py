@@ -58,7 +58,10 @@ class CreditRepository:
             or 0
         )
         rows = self._session.scalars(
-            base.options(selectinload(EmployeeCredit.employee))
+            base.options(
+                selectinload(EmployeeCredit.employee),
+                selectinload(EmployeeCredit.repartitions),
+            )
             .order_by(EmployeeCredit.id.desc())
             .offset(offset)
             .limit(limit),

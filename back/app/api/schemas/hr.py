@@ -98,10 +98,10 @@ class CreditRead(ORMModel):
     created_at: datetime
     created_by: int | None
     updated_at: datetime | None
-
-
-class CreditDetail(CreditRead):
     repartitions: list[RepartitionRead]
+
+
+class CreditDetail(CreditRead): ...
 
 
 class EmployeeDebtRead(BaseModel):
