@@ -21,6 +21,7 @@ class CreditRepository:
             .where(EmployeeCredit.id == credit_id)
             .options(
                 selectinload(EmployeeCredit.employee),
+                selectinload(EmployeeCredit.creator),
                 selectinload(EmployeeCredit.repartitions),
             )
             .execution_options(populate_existing=True),
@@ -60,6 +61,7 @@ class CreditRepository:
         rows = self._session.scalars(
             base.options(
                 selectinload(EmployeeCredit.employee),
+                selectinload(EmployeeCredit.creator),
                 selectinload(EmployeeCredit.repartitions),
             )
             .order_by(EmployeeCredit.id.desc())

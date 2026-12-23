@@ -17,6 +17,7 @@ from sqlalchemy.dialects.mssql import DATETIME2
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from app.db.models.auth.user import User
 from app.db.models.hr.employee import Employee
 
 
@@ -70,6 +71,10 @@ class EmployeeCredit(Base):
     )
 
     employee: Mapped[Employee] = relationship(lazy="raise")
+    creator: Mapped[User | None] = relationship(
+        foreign_keys=[created_by],
+        lazy="raise",
+    )
     repartitions: Mapped[list["CreditRepartition"]] = relationship(
         back_populates="credit",
         order_by="CreditRepartition.end_of_month",
