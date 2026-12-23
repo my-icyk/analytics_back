@@ -33,6 +33,11 @@ class EmployeeRepository:
     def get_by_id(self, employee_id: int) -> Employee | None:
         return self._session.get(Employee, employee_id)
 
+    def get_by_employee_ref(self, employee_ref: str) -> Employee | None:
+        return self._session.scalar(
+            select(Employee).where(Employee.employee_ref == employee_ref)
+        )
+
     def get_stats(self, employee_ref: str) -> EmployeeStats | None:
         # Replace the table and column names with your real ones
         query = text("""

@@ -31,6 +31,14 @@ class EmployeeService(WriteService):
             raise NotFoundError(entity="Employee", field="id", value=str(employee_id))
         return employee
 
+    def get_by_employee_ref(self, employee_ref: str) -> Employee:
+        employee = self._employees.get_by_employee_ref(employee_ref)
+        if employee is None:
+            raise NotFoundError(
+                entity="Employee", field="employee_ref", value=employee_ref
+            )
+        return employee
+
     def get_page(
         self,
         *,
@@ -69,6 +77,14 @@ class EmployeeService(WriteService):
             return f"{employee.name} ({employee.department_name})"
         return employee.name
 
-    def get_details(self, employee_id: int) -> tuple[Employee, EmployeeStats | None]:
+    def get_details_by_employee_id(
+        self, employee_id: int
+    ) -> tuple[Employee, EmployeeStats | None]:
         employee = self.get(employee_id)
+        return employee, self._employees.get_stats(employee.employee_ref)
+
+    def get_details_by_employee_ref(
+        self, employee_ref: str
+    ) -> tuple[Employee, EmployeeStats | None]:
+        employee = self.get_by_employee_ref(employee_ref)
         return employee, self._employees.get_stats(employee.employee_ref)

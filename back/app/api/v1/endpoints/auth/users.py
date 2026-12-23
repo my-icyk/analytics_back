@@ -1,7 +1,10 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, status
 
 from app.api.deps import (
     get_current_user,
+    get_employee_service,
     get_role_permission_service,
     get_user_service,
     require_permission,
@@ -21,12 +24,16 @@ from app.db.models.auth import User
 from app.schemas.role_schema import RoleRead
 from app.services.auth.role_permission_service import RolePermissionService
 from app.services.auth.user_service import UserService
+from app.services.employees.employee_service import EmployeeService
 
 router = APIRouter()
+
+EmployeeServiceDep = Annotated[EmployeeService, Depends(get_employee_service)]
 
 
 @router.get("/me", response_model=MyUser)
 def get_me(
+    employee_service: EmployeeServiceDep,
     user_service: UserService = Depends(get_user_service),
     role_permission_service: RolePermissionService = Depends(
         get_role_permission_service
@@ -37,6 +44,12 @@ def get_me(
     roles = role_permission_service.get_roles_by_user_id(current_user.id)
     permissions = role_permission_service.get_permissions_by_user_id(current_user.id)
     employee_details = user_service.get_employee_details(current_user)
+    if not current_user.employee_ref:
+        stats = None
+    else:
+        _, stats = employee_service.get_details_by_employee_ref(
+            current_user.employee_ref
+        )
     return MyUser(
         id=current_user.id,
         username=current_user.username,
@@ -49,6 +62,7 @@ def get_me(
         employee_details=EmployeeDetails.model_validate(employee_details)
         if employee_details
         else None,
+        stats=stats,
     )
 
 

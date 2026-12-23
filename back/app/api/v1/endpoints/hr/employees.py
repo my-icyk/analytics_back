@@ -41,7 +41,7 @@ def lookup_employees(
 
 @router.get("/{employee_id}", response_model=EmployeeDetails, dependencies=can_read)
 def get_employee(employee_id: int, service: EmployeeServiceDep):
-    employee, stats = service.get_details(employee_id)
+    employee, stats = service.get_details_by_employee_id(employee_id)
     details = EmployeeDetails.model_validate(employee)
     details.stats = stats
     return details
