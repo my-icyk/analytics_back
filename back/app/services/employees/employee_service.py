@@ -8,6 +8,7 @@ from app.db.models.hr import Employee
 from app.exceptions.exceptions import NotFoundError
 from app.repositories.base import LookupResponse
 from app.repositories.employees import CreditRepository, EmployeeRepository
+from app.schemas.employee import EmployeeStats
 from app.services.common import WriteService
 from app.utils import month_end
 
@@ -67,3 +68,7 @@ class EmployeeService(WriteService):
         if employee.department_name:
             return f"{employee.name} ({employee.department_name})"
         return employee.name
+
+    def get_details(self, employee_id: int) -> tuple[Employee, EmployeeStats | None]:
+        employee = self.get(employee_id)
+        return employee, self._employees.get_stats(employee.employee_ref)

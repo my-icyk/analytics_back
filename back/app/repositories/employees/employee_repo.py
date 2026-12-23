@@ -1,9 +1,10 @@
 from decimal import Decimal
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
 from app.db.models.hr import Employee
+from app.schemas.employee import EmployeeStats
 
 
 class EmployeeRepository:
@@ -11,7 +12,7 @@ class EmployeeRepository:
         self._session = session
 
     @staticmethod
-    def _search_predicate(text: str):
+    def _search_predicate(term: str):
         fields = (
             Employee.name,
             Employee.employee_ref,
@@ -23,7 +24,7 @@ class EmployeeRepository:
         return or_(
             *(
                 field.collate("Latin1_General_100_CI_AI").contains(
-                    text, autoescape=True
+                    term, autoescape=True
                 )
                 for field in fields
             )
@@ -31,6 +32,25 @@ class EmployeeRepository:
 
     def get_by_id(self, employee_id: int) -> Employee | None:
         return self._session.get(Employee, employee_id)
+
+    def get_stats(self, employee_ref: str) -> EmployeeStats | None:
+        # Replace the table and column names with your real ones
+        query = text("""
+            select top 1
+                current_debt,
+                current_purchases,
+                working_hours,
+                remaining_vacation_days
+            from Adaugari.dbo.DirectoryEmployees
+            WHERE
+                ref = :employee_ref
+        """)
+        row = (
+            self._session.execute(query, {"employee_ref": employee_ref})
+            .mappings()
+            .first()
+        )
+        return EmployeeStats.model_validate(row) if row else None
 
     def get_page(
         self,
@@ -40,9 +60,8 @@ class EmployeeRepository:
         search: str | None = None,
     ) -> tuple[list[Employee], int]:
         predicates = []
-        if search and search.strip():
-            text = search.strip()
-            predicates.append(self._search_predicate(text))
+        if search and (term := search.strip()):
+            predicates.append(self._search_predicate(term))
         total = (
             self._session.scalar(
                 select(func.count()).select_from(Employee).where(*predicates),
@@ -75,8 +94,8 @@ class EmployeeRepository:
     def search(self, search: str | None = None, limit: int = 10) -> list[Employee]:
         stmt = select(Employee)
 
-        if search and (text := search.strip()):
-            stmt = stmt.where(self._search_predicate(text))
+        if search and (term := search.strip()):
+            stmt = stmt.where(self._search_predicate(term))
 
         stmt = stmt.order_by(Employee.name, Employee.id).limit(limit)
         return list(self._session.scalars(stmt))

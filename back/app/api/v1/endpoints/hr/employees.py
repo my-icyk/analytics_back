@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 
 from app.api.deps import get_employee_service, require_permission
-from app.api.schemas.hr import EmployeeRead, Page, PurchaseLimitUpdate
+from app.api.schemas.hr import EmployeeDetails, EmployeeRead, Page, PurchaseLimitUpdate
 from app.core.permisions import PermissionEnum
 from app.repositories.base import LookupResponse
 from app.services.employees.employee_service import EmployeeService
@@ -39,9 +39,12 @@ def lookup_employees(
     return service.lookup(search)
 
 
-@router.get("/{employee_id}", response_model=EmployeeRead, dependencies=can_read)
+@router.get("/{employee_id}", response_model=EmployeeDetails, dependencies=can_read)
 def get_employee(employee_id: int, service: EmployeeServiceDep):
-    return service.get(employee_id)
+    employee, stats = service.get_details(employee_id)
+    details = EmployeeDetails.model_validate(employee)
+    details.stats = stats
+    return details
 
 
 @router.patch(
