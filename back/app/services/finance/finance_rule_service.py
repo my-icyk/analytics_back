@@ -7,7 +7,6 @@ from app.db.models.finance import GroupRule, GroupRuleTarget, TargetKind
 from app.exceptions.exceptions import (
     BadRequestError,
     NotFoundError,
-    OverlappingPeriodError,
 )
 from app.repositories.finance import (
     GroupRuleRepo,
@@ -50,9 +49,7 @@ class FinanceRuleService(WriteService):
         }.get(rule.target_kind)
 
         if required_group_type is None:
-            raise BadRequestError(
-                f"Unsupported target kind: {rule.target_kind}"
-            )
+            raise BadRequestError(f"Unsupported target kind: {rule.target_kind}")
 
         if group.group_type_id != required_group_type:
             raise BadRequestError(
@@ -126,17 +123,17 @@ class FinanceRuleService(WriteService):
                     "Target kind cannot be changed because the rule has targets."
                 )
 
-            if self._rules.has_overlapping_rule(
-                group_id=group_id,
-                valid_from=valid_from,
-                valid_to=valid_to,
-                exclude_id=rule.id,
-            ):
-                raise OverlappingPeriodError(
-                    entity_name="GroupRule",
-                    valid_from=valid_from,
-                    valid_to=valid_to,
-                )
+            # if self._rules.has_overlapping_rule(
+            #     group_id=group_id,
+            #     valid_from=valid_from,
+            #     valid_to=valid_to,
+            #     exclude_id=rule.id,
+            # ):
+            #     raise OverlappingPeriodError(
+            #         entity_name="GroupRule",
+            #         valid_from=valid_from,
+            #         valid_to=valid_to,
+            #     )
 
             rule.name = name
             rule.valid_from = valid_from
