@@ -35,6 +35,31 @@ class FinanceRuleService(WriteService):
         if self._groups.get_by_id_light(group_id) is None:
             raise NotFoundError("Group", "id", str(group_id))
 
+    def _validate_target_group_type(
+        self,
+        rule: GroupRule,
+        group_id: int,
+    ) -> None:
+        group = self._groups.get_by_id_light(group_id)
+        if group is None:
+            raise NotFoundError("Group", "id", str(group_id))
+
+        required_group_type = {
+            TargetKind.SALES.value: 2,
+            TargetKind.COST.value: 3,
+        }.get(rule.target_kind)
+
+        if required_group_type is None:
+            raise BadRequestError(
+                f"Unsupported target kind: {rule.target_kind}"
+            )
+
+        if group.group_type_id != required_group_type:
+            raise BadRequestError(
+                f"{rule.target_kind} rules require targets with group type "
+                f"{required_group_type}."
+            )
+
     def _get_rule_for_group(self, group_id: int, rule_id: int) -> GroupRule:
         rule = self._rules.get_by_id_and_group_id(
             rule_id=rule_id,
@@ -143,8 +168,8 @@ class FinanceRuleService(WriteService):
         percent_value: Decimal | None,
     ) -> int:
         with self._write():
-            self.get_rule(rule_id)
-            self._validate_group_exists(group_id)
+            rule = self.get_rule(rule_id)
+            self._validate_target_group_type(rule, group_id)
 
             target_id = self._targets.create(
                 rule_id=rule_id,
@@ -164,7 +189,8 @@ class FinanceRuleService(WriteService):
     ) -> None:
         with self._write():
             target = self._get_target_for_rule(rule_id, id)
-            self._validate_group_exists(group_id)
+            rule = self.get_rule(rule_id)
+            self._validate_target_group_type(rule, group_id)
 
             target.group_id = group_id
             target.allocation_type = allocation_type
@@ -180,8 +206,19 @@ class FinanceRuleService(WriteService):
             raise BadRequestError("Cannot replace targets from the same rule.")
 
         with self._write():
-            self.get_rule(rule_id)
-            self.get_rule(source_rule_id)
+            rule = self.get_rule(rule_id)
+            source_rule = self.get_rule(source_rule_id)
+
+            if rule.target_kind != source_rule.target_kind:
+                raise BadRequestError(
+                    "Cannot copy targets between rules with different target kinds."
+                )
+
+            for source_target in self._targets.get_by_rule_id(source_rule_id):
+                self._validate_target_group_type(
+                    rule,
+                    source_target.group_id,
+                )
 
             self._targets.delete_by_rule_id(rule_id)
             self._targets.create_from_rule(
