@@ -1,5 +1,6 @@
 from datetime import date
 from decimal import Decimal
+from enum import StrEnum
 
 from sqlalchemy import (
     Date,
@@ -19,6 +20,11 @@ from app.db.base import Base
 from .group import Group
 
 
+class TargetKind(StrEnum):
+    COST = "COST"
+    SALES = "SALES"
+
+
 class GroupRule(Base):
     __tablename__ = "factGroupRules"
     __table_args__ = {"schema": "finance"}
@@ -33,6 +39,7 @@ class GroupRule(Base):
     percent_value: Mapped[Decimal] = mapped_column(
         Numeric(5, 2), server_default=text("100.00")
     )
+    target_kind: Mapped[str] = mapped_column(String(5))
 
 
 class GroupRuleTarget(Base):

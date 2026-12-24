@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
-from app.db.models.finance import GroupRule, GroupRuleTarget
+from app.db.models.finance import GroupRule, GroupRuleTarget, TargetKind
 from app.exceptions.exceptions import (
     BadRequestError,
     NotFoundError,
@@ -67,6 +67,7 @@ class FinanceRuleService(WriteService):
         valid_from: date,
         valid_to: date | None,
         percent_value: Decimal,
+        target_kind: TargetKind,
     ) -> int:
         with self._write():
             self._validate_group_exists(group_id)
@@ -76,6 +77,7 @@ class FinanceRuleService(WriteService):
                 valid_from=valid_from,
                 valid_to=valid_to,
                 percent_value=percent_value,
+                target_kind=target_kind,
             )
         return rule_id
 
@@ -87,9 +89,17 @@ class FinanceRuleService(WriteService):
         valid_from: date,
         valid_to: date | None,
         percent_value: Decimal,
+        target_kind: TargetKind,
     ) -> None:
         with self._write():
             rule = self._get_rule_for_group(group_id, rule_id)
+
+            if rule.target_kind != target_kind.value and self._targets.has_targets(
+                rule.id
+            ):
+                raise BadRequestError(
+                    "Target kind cannot be changed because the rule has targets."
+                )
 
             if self._rules.has_overlapping_rule(
                 group_id=group_id,
@@ -107,6 +117,7 @@ class FinanceRuleService(WriteService):
             rule.valid_from = valid_from
             rule.valid_to = valid_to
             rule.percent_value = percent_value
+            rule.target_kind = target_kind.value
 
     def delete_rule(self, group_id: int, rule_id: int) -> None:
         with self._write():

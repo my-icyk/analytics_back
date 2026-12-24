@@ -28,6 +28,14 @@ class GroupRuleTargetRepo:
         )
         return list(self._session.scalars(stmt))
 
+    def has_targets(self, rule_id: int) -> bool:
+        stmt = (
+            select(GroupRuleTarget.id)
+            .where(GroupRuleTarget.rule_id == rule_id)
+            .limit(1)
+        )
+        return self._session.scalar(stmt) is not None
+
     def create(
         self,
         rule_id: int,
