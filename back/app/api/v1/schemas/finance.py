@@ -3,6 +3,8 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.db.models.finance import TargetKind
+
 
 class Base(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -92,6 +94,7 @@ class RuleRead(Base):
     valid_from: date
     valid_to: date | None
     percent_value: Decimal
+    target_kind: TargetKind
 
 
 class RuleCreate(Base):
@@ -99,6 +102,7 @@ class RuleCreate(Base):
     valid_from: date
     valid_to: date | None = None
     percent_value: Decimal = Field(ge=0, le=100)
+    target_kind: TargetKind
 
 
 class RuleUpdate(Base):
@@ -106,6 +110,7 @@ class RuleUpdate(Base):
     valid_from: date
     valid_to: date | None = None
     percent_value: Decimal = Field(ge=0, le=100)
+    target_kind: TargetKind
 
 
 class TargetRead(Base):

@@ -43,6 +43,7 @@ def create_rule(
         payload.valid_from,
         payload.valid_to,
         payload.percent_value,
+        payload.target_kind,
     )
     return {"id": id}
 
@@ -62,6 +63,7 @@ def update_rule(
         payload.valid_from,
         payload.valid_to,
         payload.percent_value,
+        payload.target_kind,
     )
 
 

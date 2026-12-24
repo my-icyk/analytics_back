@@ -4,7 +4,7 @@ from decimal import Decimal
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from app.db.models.finance import GroupRule
+from app.db.models.finance import GroupRule, TargetKind
 
 
 class GroupRuleRepo:
@@ -36,6 +36,7 @@ class GroupRuleRepo:
         valid_from: date,
         valid_to: date | None,
         percent_value: Decimal,
+        target_kind: TargetKind,
     ) -> int:
         rule = GroupRule(
             group_id=group_id,
@@ -43,6 +44,7 @@ class GroupRuleRepo:
             valid_from=valid_from,
             valid_to=valid_to,
             percent_value=percent_value,
+            target_kind=target_kind.value,
         )
         self._session.add(rule)
         self._session.flush()

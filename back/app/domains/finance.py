@@ -1,5 +1,6 @@
 from datetime import date
 
+from app.db.models.finance import TargetKind
 from app.domains.domain_model import DomainModel
 
 
@@ -78,6 +79,7 @@ class GroupRule(DomainModel):
     valid_from: date
     valid_to: date | None
     percent_value: float
+    target_kind: TargetKind
 
 
 class GroupRuleTarget(DomainModel):
